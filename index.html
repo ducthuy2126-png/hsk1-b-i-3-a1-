@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tiếng Trung cô Twy - Bài 3</title>
+    <style>
+        :root { --pink: #FFB7C5; --dark-pink: #FF6F91; --white: #FFF5F7; --green: #77DD77; --red: #FF6961; }
+        body { background-color: var(--white); color: var(--dark-pink); font-family: sans-serif; text-align: center; padding: 20px; font-size: 20px; }
+        .box { border: 3px solid var(--pink); border-radius: 20px; padding: 20px; margin: 15px auto; background: white; max-width: 700px; }
+        .btn { border: 2px solid var(--pink); border-radius: 12px; padding: 8px 16px; margin: 5px; cursor: pointer; background: white; color: var(--dark-pink); font-size: 18px; }
+        .btn:hover, .btn.active { background: var(--pink); color: white; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 2px solid var(--pink); padding: 10px; }
+        .correct { background: var(--green) !important; color: white !important; border-color: var(--green) !important; }
+        .wrong { background: var(--red) !important; color: white !important; border-color: var(--red) !important; }
+        .q-box { border-bottom: 2px solid var(--pink); padding: 15px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<h1>Đánh bại tiếng trung nào các em (Bài 3) 🌸</h1>
+<div id="nav">
+    <button class="btn" onclick="render('tuvung')">Từ vựng</button>
+    <button class="btn" onclick="render('flashcard')">Flashcard</button>
+    <button class="btn" onclick="render('ontap')">Ôn tập</button>
+    <button class="btn" onclick="render('nghe')">Nghe</button>
+    <button class="btn" onclick="render('dich')">Dịch</button>
+    <button class="btn" onclick="render('quiz')">Bài thi</button>
+</div>
+<div id="content" class="box">Chọn mục để bắt đầu học nhé!</div>
+
+<script>
+const data = [
+    {h: "我", m: "tôi"}, {h: "你", m: "bạn"}, {h: "他", m: "anh ấy"}, {h: "她", m: "cô ấy"},
+    {h: "大家", m: "mọi người"}, {h: "老师", m: "giáo viên"}, {h: "学生", m: "học sinh"},
+    {h: "你好", m: "Chào bạn"}, {h: "老师好", m: "Chào thầy cô"}, {h: "大家好", m: "Chào mọi người"},
+    {h: "你们好", m: "Chào các bạn"}, {h: "早上", m: "sáng sớm"}, {h: "上午", m: "buổi sáng"},
+    {h: "中午", m: "buổi trưa"}, {h: "下午", m: "buổi chiều"}, {h: "晚上", m: "buổi tối"},
+    {h: "来", m: "tới, đến"}, {h: "介绍", m: "giới thiệu"}, {h: "一下", m: "một chút"},
+    {h: "名字", m: "tên"}, {h: "什么", m: "cái gì"}, {h: "叫", m: "gọi, tên là"},
+    {h: "是", m: "là"}, {h: "的", m: "của"}, {h: "呢", m: "thì sao"}
+];
+let cur = 0, currentType = "";
+
+function render(type) {
+    currentType = type; const c = document.getElementById('content');
+    if(type == 'tuvung') c.innerHTML = "<table><tr><th>Hán tự</th><th>Nghĩa</th></tr>" + data.map(x => `<tr><td>${x.h}</td><td>${x.m}</td></tr>`).join('') + "</table>";
+    else if(type == 'flashcard') c.innerHTML = `<h3>Flashcard</h3><div class="box" onclick="this.innerHTML='<h1>${data[cur].m}</h1>'"><h1>${data[cur].h}</h1></div><button class="btn" onclick="speak('${data[cur].h}')">🔊 Đọc</button><br><button class="btn" onclick="nav(-1)">◀</button><button class="btn" onclick="nav(1)">▶</button>`;
+    else if(type == 'ontap') {
+        let opts = data.filter(x=>x.h!=data[cur].h).sort(()=>Math.random()-0.5).slice(0,3); opts.push(data[cur]); opts.sort(()=>Math.random()-0.5);
+        c.innerHTML = `<h3>Hán tự: ${data[cur].h}</h3>` + opts.map(o=>`<button class="btn" onclick="checkBtn(this, '${o.m}', '${data[cur].m}')">${o.m}</button>`).join('') + `<br><button class="btn" onclick="nav(-1)">◀</button><button class="btn" onclick="nav(1)">▶</button>`;
+    } else if(type == 'nghe' || type == 'dich') {
+        c.innerHTML = `<h3>${type=='nghe'?'Nghe':'Dịch: '+data[cur].m}</h3>` + (type=='nghe'?'<button class="btn" onclick="speak(\''+data[cur].h+'\')">🔊</button><br>':'') + `<input id="in"> <button class="btn" onclick="checkIn('${data[cur].h}')">Kiểm tra</button><div id="res"></div><br><button class="btn" onclick="nav(-1)">◀</button><button class="btn" onclick="nav(1)">▶</button>`;
+    } else if(type == 'quiz') {
+        c.innerHTML = data.map((w,i) => {
+            let opts = [w.h]; let pool = data.filter(x=>x.h!=w.h);
+            while(opts.length < 4) { let r = pool[Math.floor(Math.random()*pool.length)].h; if(!opts.includes(r)) opts.push(r); }
+            return `<div class="q-box" data-a="${w.h}"><p><b>${w.m}</b>?</p>${opts.sort(()=>Math.random()-0.5).map(o=>`<button class="btn q-btn" onclick="sel(this)">${o}</button>`).join('')}<div class="res" style="display:none">Đáp án: ${w.h}</div></div>`;
+        }).join('') + `<br><button class="btn" onclick="submit()">NỘP BÀI</button><h2 id="score"></h2>`;
+    }
+}
+function nav(s) { cur = (cur + s + data.length) % data.length; render(currentType); }
+function speak(t) { let m = new SpeechSynthesisUtterance(t); m.lang='zh-CN'; window.speechSynthesis.speak(m); }
+function checkIn(c) { document.getElementById('res').innerText = (document.getElementById('in').value == c ? "✅ Đúng" : "❌ Sai, đáp án: "+c); }
+function checkBtn(el, s, c) { el.classList.add(s == c ? 'correct' : 'wrong'); }
+function sel(el) { el.parentElement.querySelectorAll('.btn').forEach(b=>b.style.borderColor='var(--pink)'); el.style.borderColor='var(--dark-pink)'; el.dataset.v = el.innerText; }
+function submit() {
+    let s = 0; document.querySelectorAll('.q-box').forEach(b => {
+        let u = [...b.querySelectorAll('.q-btn')].find(x => x.style.borderColor == 'var(--dark-pink)');
+        let c = b.dataset.a; b.querySelector('.res').style.display = 'block';
+        if(u) { if(u.dataset.v == c) { u.classList.add('correct'); s++; } else { u.classList.add('wrong'); [...b.querySelectorAll('.q-btn')].find(x=>x.innerText==c).classList.add('correct'); } }
+        else [...b.querySelectorAll('.q-btn')].find(x=>x.innerText==c).classList.add('correct');
+    }); document.getElementById('score').innerText = "Điểm: " + ((s/data.length)*10).toFixed(1) + "/10";
+}
+</script>
+</body>
+</html>
